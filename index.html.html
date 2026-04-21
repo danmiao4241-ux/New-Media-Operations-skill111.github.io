@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 新媒体运营工作流</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #0f0f1a;
+    color: #e0e0f0;
+    min-height: 100vh;
+    padding: 30px 20px 60px;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .page-header h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #a78bfa, #60a5fa, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+  .page-header p {
+    color: #666;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+  }
+
+  .center-hub {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 48px;
+  }
+  .hub-node {
+    background: linear-gradient(135deg, #7c3aed, #2563eb);
+    border-radius: 50px;
+    padding: 16px 44px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    box-shadow: 0 0 40px rgba(124,58,237,0.45);
+  }
+
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 26px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  .module-card {
+    background: #16162a;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.07);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .module-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 44px rgba(0,0,0,0.45);
+  }
+
+  .module-header {
+    padding: 20px 22px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .module-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; flex-shrink: 0;
+  }
+  .module-title { font-size: 1.05rem; font-weight: 700; color: #fff; }
+  .module-subtitle { font-size: 0.76rem; color: #777; margin-top: 2px; }
+
+  .steps { padding: 0 22px 18px; flex: 1; }
+  .step {
+    display: flex; gap: 13px;
+    margin-bottom: 13px; position: relative;
+  }
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute; left: 14px; top: 32px;
+    width: 2px; height: calc(100% - 8px);
+    background: rgba(255,255,255,0.07);
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 700;
+    flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .step-content { flex: 1; padding-top: 3px; }
+  .step-name { font-size: 0.86rem; font-weight: 600; color: #e0e0f0; margin-bottom: 3px; }
+  .step-desc { font-size: 0.74rem; color: #888; line-height: 1.5; margin-bottom: 5px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tool-tag {
+    font-size: 0.68rem; padding: 2px 7px;
+    border-radius: 20px; font-weight: 500; white-space: nowrap;
+  }
+
+  .core-path {
+    margin: 0 22px 16px;
+    padding: 10px 13px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    border-left: 3px solid;
+  }
+  .core-path-label { font-size: 0.7rem; font-weight: 600; margin-bottom: 4px; letter-spacing: 1px; }
+  .core-path-text { font-size: 0.76rem; color: #aaa; line-height: 1.6; }
+  .arrow-sep { color: #444; margin: 0 3px; }
+
+  /* ── 成品展示窗口 ── */
+  .showcase {
+    margin: 0 22px 22px;
+    border-radius: 14px;
+    border: 1.5px dashed rgba(255,255,255,0.13);
+    background: rgba(0,0,0,0.25);
+    overflow: hidden;
+  }
+  .showcase-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+    user-select: none;
+  }
+  .showcase-header-left { display: flex; align-items: center; gap: 7px; }
+  .showcase-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+  .showcase-title { font-size: 0.75rem; font-weight: 600; color: #bbb; }
+  .showcase-toggle { font-size: 0.68rem; color: #555; transition: transform 0.3s; }
+  .showcase-toggle.open { transform: rotate(180deg); }
+
+  .showcase-body { padding: 14px; }
+  .showcase-body.hidden { display: none; }
+
+  /* 链接输入区 */
+  .url-input-row {
+    display: flex; gap: 8px; margin-bottom: 10px;
+  }
+  .url-input {
+    flex: 1;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 0.75rem;
+    color: #ddd;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .url-input::placeholder { color: #444; }
+  .url-input:focus { border-color: rgba(255,255,255,0.25); }
+  .url-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.73rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .url-btn:hover { opacity: 0.82; }
+
+  /* 预览区 */
+  .preview-area {
+    width: 100%;
+    min-height: 180px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+  }
+  .preview-area iframe {
+    width: 100%; height: 220px;
+    border: none; display: block;
+  }
+  .preview-area img {
+    width: 100%; max-height: 260px;
+    object-fit: contain; display: block;
+  }
+  .preview-placeholder {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: 160px; gap: 8px;
+    color: #333;
+  }
+  .preview-placeholder .ph-icon { font-size: 2rem; opacity: 0.4; }
+  .preview-placeholder .ph-text { font-size: 0.72rem; color: #444; }
+
+  /* 图片上传 */
+  .img-upload-label {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px dashed rgba(255,255,255,0.15);
+    font-size: 0.72rem; color: #666;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+    margin-top: 8px;
+  }
+  .img-upload-label:hover { border-color: rgba(255,255,255,0.3); color: #aaa; }
+  .img-upload-input { display: none; }
+
+  /* 备注 */
+  .note-input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.73rem;
+    color: #bbb;
+    outline: none;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 48px;
+    margin-top: 8px;
+    transition: border-color 0.2s;
+  }
+  .note-input::placeholder { color: #3a3a4a; }
+  .note-input:focus { border-color: rgba(255,255,255,0.2); }
+
+  /* 颜色主题 */
+  .mod-ppt .module-header { background: linear-gradient(135deg, #1e1040, #16162a); }
+  .mod-ppt .module-icon { background: rgba(139,92,246,0.2); }
+  .mod-ppt .step-num { background: rgba(139,92,246,0.2); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); }
+  .mod-ppt .tool-tag { background: rgba(139,92,246,0.15); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.2); }
+  .mod-ppt .core-path { border-color: #7c3aed; }
+  .mod-ppt .core-path-label { color: #a78bfa; }
+  .mod-ppt .showcase-dot { color: #a78bfa; }
+  .mod-ppt .url-btn { background: #7c3aed; }
+
+  .mod-video .module-header { background: linear-gradient(135deg, #0f1e40, #16162a); }
+  .mod-video .module-icon { background: rgba(59,130,246,0.2); }
+  .mod-video .step-num { background: rgba(59,130,246,0.2); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+  .mod-video .tool-tag { background: rgba(59,130,246,0.15); color: #93c5fd; border: 1px solid rgba(59,130,246,0.2); }
+  .mod-video .core-path { border-color: #2563eb; }
+  .mod-video .core-path-label { color: #60a5fa; }
+  .mod-video .showcase-dot { color: #60a5fa; }
+  .mod-video .url-btn { background: #2563eb; }
+
+  .mod-poster .module-header { background: linear-gradient(135deg, #2a0f2a, #16162a); }
+  .mod-poster .module-icon { background: rgba(236,72,153,0.2); }
+  .mod-poster .step-num { background: rgba(236,72,153,0.2); color: #f9a8d4; border: 1px solid rgba(236,72,153,0.3); }
+  .mod-poster .tool-tag { background: rgba(236,72,153,0.15); color: #f9a8d4; border: 1px solid rgba(236,72,153,0.2); }
+  .mod-poster .core-path { border-color: #db2777; }
+  .mod-poster .core-path-label { color: #f9a8d4; }
+  .mod-poster .showcase-dot { color: #f9a8d4; }
+  .mod-poster .url-btn { background: #be185d; }
+
+  .mod-live .module-header { background: linear-gradient(135deg, #2a1a0f, #16162a); }
+  .mod-live .module-icon { background: rgba(249,115,22,0.2); }
+  .mod-live .step-num { background: rgba(249,115,22,0.2); color: #fdba74; border: 1px solid rgba(249,115,22,0.3); }
+  .mod-live .tool-tag { background: rgba(249,115,22,0.15); color: #fdba74; border: 1px solid rgba(249,115,22,0.2); }
+  .mod-live .core-path { border-color: #ea580c; }
+  .mod-live .core-path-label { color: #fdba74; }
+  .mod-live .showcase-dot { color: #fdba74; }
+  .mod-live .url-btn { background: #c2410c; }
+
+  .mod-web .module-header { background: linear-gradient(135deg, #1a1a2a, #16162a); }
+  .mod-web .module-icon { background: rgba(251,191,36,0.18); }
+  .mod-web .step-num { background: rgba(251,191,36,0.15); color: #fcd34d; border: 1px solid rgba(251,191,36,0.3); }
+  .mod-web .tool-tag { background: rgba(251,191,36,0.12); color: #fde68a; border: 1px solid rgba(251,191,36,0.2); }
+  .mod-web .core-path { border-color: #d97706; }
+  .mod-web .core-path-label { color: #fcd34d; }
+  .mod-web .showcase-dot { color: #fcd34d; }
+  .mod-web .url-btn { background: #b45309; }
+
+  /* 应用场景 */
+  .scenario {
+    margin: 0 22px 14px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .scenario-label {
+    font-size: 0.7rem; font-weight: 600;
+    color: #777; letter-spacing: 1px; margin-bottom: 7px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .scenario-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .scenario-tag {
+    font-size: 0.7rem; padding: 3px 9px;
+    border-radius: 6px; font-weight: 500;
+  }
+  .mod-ppt .scenario-tag { background: rgba(139,92,246,0.15); color: #c4b5fd; }
+  .mod-video .scenario-tag { background: rgba(59,130,246,0.15); color: #93c5fd; }
+  .mod-poster .scenario-tag { background: rgba(236,72,153,0.15); color: #f9a8d4; }
+  .mod-live .scenario-tag { background: rgba(249,115,22,0.15); color: #fdba74; }
+  .mod-web .scenario-tag { background: rgba(251,191,36,0.12); color: #fde68a; }
+
+  @media (max-width: 768px) {
+    .page-header h1 { font-size: 1.5rem; }
+    .modules-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>🤖 AI 新媒体运营工作流</h1>
+  <p>五大核心 · 全链路 AI 能力矩阵 · 成品展示一体化</p>
+</div>
+
+<div class="center-hub">
+  <div class="hub-node">⚡ AI 新媒体运营能力矩阵</div>
+</div>
+
+<div style="text-align:center; margin-bottom: 36px;">
+  <div style="display:inline-flex; gap: 12px; flex-wrap: wrap; justify-content:center;">
+    <span style="background:#1e1040; color:#a78bfa; padding:6px 16px; border-radius:20px; font-size:0.8rem; font-weight:600;">📋 宣传方案</span>
+    <span style="background:#0f1e40; color:#60a5fa; padding:6px 16px; border-radius:20px; font-size:0.8rem; font-weight:600;">🎬 视频制作</span>
+    <span style="background:#2a0f2a; color:#f9a8d4; padding:6px 16px; border-radius:20px; font-size:0.8rem; font-weight:600;">🎨 海报设计</span>
+    <span style="background:#2a1a0f; color:#fdba74; padding:6px 16px; border-radius:20px; font-size:0.8rem; font-weight:600;">📡 直播脚本</span>
+    <span style="background:#1a1a2a; color:#fcd34d; padding:6px 16px; border-radius:20px; font-size:0.8rem; font-weight:600;">💻 Vibe Coding</span>
+  </div>
+</div>
+
+<div class="modules-grid">
+
+  <!-- ═══ 模块1: 宣传方案 ═══ -->
+  <div class="module-card mod-ppt">
+    <div class="module-header">
+      <div class="module-icon">📋</div>
+      <div>
+        <div class="module-title">AI 做宣传方案</div>
+        <div class="module-subtitle">创意 → 构架 → 丰富完善 → 视听一体化</div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-name">创意策划</div>
+          <div class="step-desc">输入品牌/产品信息，生成传播主题、差异化亮点</div>
+          <div class="tools">
+            <span class="tool-tag">DeepSeek</span><span class="tool-tag">Kimi</span><span class="tool-tag">豆包</span><span class="tool-tag">Claude</span>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-name">文案撰写</div>
+          <div class="step-desc">生成标题、正文、Slogan，多平台适配版本</div>
+          <div class="tools">
+            <span class="tool-tag">DeepSeek</span><span class="tool-tag">豆包</span>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-name">框架搭建 & 内容梳理</div>
+          <div class="step-desc">根据创意方向构建内容框架、逻辑结构、信息层次</div>
+          <div class="tools">
+            <span class="tool-tag">DeepSeek</span><span class="tool-tag">豆包</span>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-name">AI 视听一体化设计</div>
+          <div class="step-desc">创意文案、配图、海报、动态素材同步生成，视觉呈现一步到位</div>
+          <div class="tools">
+            <span class="tool-tag">即梦</span><span class="tool-tag">Midjourney</span><span class="tool-tag">通义万相</span><span class="tool-tag">可灵</span><span class="tool-tag">Runway</span>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-name">丰富视觉呈现</div>
+          <div class="step-desc">AI生成数据图表、动效GIF、配套图标素材，提升整体视觉层次</div>
+          <div class="tools">
+            <span class="tool-tag">Gamma</span><span class="tool-tag">Canva AI</span><span class="tool-tag">Midjourney</span><span class="tool-tag">通义万相</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="core-path">
+      <div class="core-path-label">⚡ 核心路径</div>
+      <div class="core-path-text">创意构思 <span class="arrow-sep">→</span> 框架搭建 <span class="arrow-sep">→</span> 内容丰富完善 <span class="arrow-sep">→</span> 视听一体化设计 <span class="arrow-sep">→</span> 丰富视觉呈现</div>
+    </div>
+    <!-- 应用场景 -->
+    <div class="scenario">
+      <div class="scenario-label">🏷️ 已落地应用场景</div>
+      <div class="scenario-tags">
+        <span class="scenario-tag">品牌宣发Brief</span>
+        <span class="scenario-tag">项目提案报告</span>
+        <span class="scenario-tag">活动策划方案</span>
+        <span class="scenario-tag">产品发布方案</span>
+        <span class="scenario-tag">节气/节日营销方案</span>
+        <span class="scenario-tag">年度/季度复盘报告</span>
+        <span class="scenario-tag">线下活动执行案</span>
+      </div>
+    </div>
+    <!-- 成品展示窗口 -->
+    <div class="showcase" id="sc-ppt">
+      <div class="showcase-header" onclick="toggleShowcase('sc-ppt')">
+        <div class="showcase-header-left">
+          <span class="showcase-dot">●</span>
+          <span class="showcase-title">📌 成品展示窗口</span>
+        </div>
+        <span class="showcase-toggle" id="toggle-sc-ppt">▼</span>
+      </div>
+      <div class="showcase-body hidden" id="body-sc-ppt">
+        <div class="url-input-row">
+          <input class="url-input" id="url-sc-ppt" placeholder="粘贴网页链接（PPT分享链接、Gamma等）" />
+          <button class="url-btn" onclick="loadUrl('sc-ppt')">嵌入预览</button>
+        </div>
+        <div class="preview-area" id="preview-sc-ppt">
+          <div class="preview-placeholder">
+            <span class="ph-icon">📋</span>
+            <span class="ph-text">粘贴链接或上传图片，展示你的宣传方案成品</span>
+          </div>
+        </div>
+        <label class="img-upload-label">
+          🖼️ 上传截图 / 图片
+          <input type="file" class="img-upload-input" accept="image/*" onchange="loadImg(this,'preview-sc-ppt')" />
+        </label>
+        <textarea class="note-input" placeholder="备注：成品说明、客户名称、制作日期..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 模块2: 视频 ═══ -->
+  <div class="module-card mod-video">
+    <div class="module-header">
+      <div class="module-icon">🎬</div>
+      <div>
+        <div class="module-title">AI 做视频</div>
+        <div class="module-subtitle">创意框架 → 脚本 → 分镜 → 口播 → 素材 → 剪辑</div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-name">DeepSeek 整理创意框架</div>
+          <div class="step-desc">输入品牌/产品核心信息，DeepSeek梳理整体创意方向与内容结构</div>
+          <div class="tools"><span class="tool-tag">DeepSeek</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-name">脚本策划</div>
+          <div class="step-desc">基于创意框架，生成完整视频脚本（开头钩子→内容→结尾CTA）</div>
+          <div class="tools"><span class="tool-tag">Kimi</span><span class="tool-tag">DeepSeek</span><span class="tool-tag">豆包</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-name">文案细化</div>
+          <div class="step-desc">优化口语化表达，适配平台调性（抖音/视频号/B站）</div>
+          <div class="tools"><span class="tool-tag">DeepSeek</span><span class="tool-tag">豆包</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-name">分镜生成</div>
+          <div class="step-desc">生成分镜描述（景别、运镜、构图），AI生成参考图</div>
+          <div class="tools"><span class="tool-tag">DeepSeek（描述）</span><span class="tool-tag">即梦</span><span class="tool-tag">Midjourney</span><span class="tool-tag">像塑</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-name">AI 视频素材生成</div>
+          <div class="step-desc">文生视频/图生视频，补充B-roll素材</div>
+          <div class="tools"><span class="tool-tag">即梦</span><span class="tool-tag">像塑</span><span class="tool-tag">小云雀</span><span class="tool-tag">豆包</span><span class="tool-tag">Runway</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <div class="step-name">AI 口播 / 数字人</div>
+          <div class="step-desc">文字转语音，或生成AI数字人出镜视频</div>
+          <div class="tools"><span class="tool-tag">剪映AI配音</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">7</div>
+        <div class="step-content">
+          <div class="step-name">剪辑合成</div>
+          <div class="step-desc">自动剪辑、智能字幕、特效、AI配乐</div>
+          <div class="tools"><span class="tool-tag">剪映</span><span class="tool-tag">开拍</span><span class="tool-tag">像塑</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="core-path">
+      <div class="core-path-label">⚡ 核心路径</div>
+      <div class="core-path-text">DeepSeek 整理创意框架 <span class="arrow-sep">→</span> 脚本策划 <span class="arrow-sep">→</span> 即梦/豆包补素材 <span class="arrow-sep">→</span> 口播/数字人 <span class="arrow-sep">→</span> 像塑/即梦出视频 <span class="arrow-sep">→</span> 剪映合成成片</div>
+    </div>
+    <!-- 应用场景 -->
+    <div class="scenario">
+      <div class="scenario-label">🏷️ 已落地应用场景</div>
+      <div class="scenario-tags">
+        <span class="scenario-tag">仿真人短剧</span>
+        <span class="scenario-tag">政府宣传片</span>
+        <span class="scenario-tag">公益宣传片</span>
+        <span class="scenario-tag">创意宣传片</span>
+        <span class="scenario-tag">产品创意设计</span>
+        <span class="scenario-tag">抖音矩阵短视频</span>
+      </div>
+    </div>
+    <div class="showcase" id="sc-video">
+      <div class="showcase-header" onclick="toggleShowcase('sc-video')">
+        <div class="showcase-header-left"><span class="showcase-dot">●</span><span class="showcase-title">📌 成品展示窗口</span></div>
+        <span class="showcase-toggle" id="toggle-sc-video">▼</span>
+      </div>
+      <div class="showcase-body hidden" id="body-sc-video">
+        <div class="url-input-row">
+          <input class="url-input" id="url-sc-video" placeholder="粘贴视频链接（抖音/B站分享嵌入链接）" />
+          <button class="url-btn" onclick="loadUrl('sc-video')">嵌入预览</button>
+        </div>
+        <div class="preview-area" id="preview-sc-video">
+          <div class="preview-placeholder">
+            <span class="ph-icon">🎬</span>
+            <span class="ph-text">粘贴视频嵌入链接或上传封面图，展示你的视频成品</span>
+          </div>
+        </div>
+        <label class="img-upload-label">
+          🖼️ 上传封面截图
+          <input type="file" class="img-upload-input" accept="image/*" onchange="loadImg(this,'preview-sc-video')" />
+        </label>
+        <textarea class="note-input" placeholder="备注：视频标题、播放量、发布平台..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 模块3: 海报 ═══ -->
+  <div class="module-card mod-poster">
+    <div class="module-header">
+      <div class="module-icon">🎨</div>
+      <div>
+        <div class="module-title">AI 做海报</div>
+        <div class="module-subtitle">创意 → 框架 → 文案 → 审美审核修改</div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-name">创意方向</div>
+          <div class="step-desc">生成海报风格、色调、核心视觉概念方向</div>
+          <div class="tools"><span class="tool-tag">DeepSeek</span><span class="tool-tag">Kimi</span><span class="tool-tag">豆包</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-name">框架设计</div>
+          <div class="step-desc">基于创意方向，构建画面构图、信息层级、排版布局框架</div>
+          <div class="tools"><span class="tool-tag">DeepSeek</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-name">文案撰写</div>
+          <div class="step-desc">生成主标题、副标题、利益点文案，多平台适配版本</div>
+          <div class="tools"><span class="tool-tag">DeepSeek</span><span class="tool-tag">豆包</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-name">审美审核修改</div>
+          <div class="step-desc">AI生成主视觉海报，人工+AI智能体双重审核色彩、构图、品牌调性，迭代修改直至满意</div>
+          <div class="tools"><span class="tool-tag">自己</span><span class="tool-tag">对应智能体</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="core-path">
+      <div class="core-path-label">⚡ 核心路径</div>
+      <div class="core-path-text">创意方向 <span class="arrow-sep">→</span> 框架设计 <span class="arrow-sep">→</span> 文案撰写 <span class="arrow-sep">→</span> 审美审核修改</div>
+    </div>
+    <!-- 应用场景 -->
+    <div class="scenario">
+      <div class="scenario-label">🏷️ 已落地应用场景</div>
+      <div class="scenario-tags">
+        <span class="scenario-tag">社交媒体封面图</span>
+        <span class="scenario-tag">产品主图海报</span>
+        <span class="scenario-tag">活动主视觉</span>
+        <span class="scenario-tag">节气/节日海报</span>
+        <span class="scenario-tag">品牌KV</span>
+        <span class="scenario-tag">线下物料主视觉</span>
+        <span class="scenario-tag">社交媒体趣味配图</span>
+        <span class="scenario-tag">明星周边应援产品设计</span>
+      </div>
+    </div>
+    <div class="showcase" id="sc-poster">
+      <div class="showcase-header" onclick="toggleShowcase('sc-poster')">
+        <div class="showcase-header-left"><span class="showcase-dot">●</span><span class="showcase-title">📌 成品展示窗口</span></div>
+        <span class="showcase-toggle" id="toggle-sc-poster">▼</span>
+      </div>
+      <div class="showcase-body hidden" id="body-sc-poster">
+        <div class="url-input-row">
+          <input class="url-input" id="url-sc-poster" placeholder="粘贴海报链接（Canva分享链接等）" />
+          <button class="url-btn" onclick="loadUrl('sc-poster')">嵌入预览</button>
+        </div>
+        <div class="preview-area" id="preview-sc-poster">
+          <div class="preview-placeholder">
+            <span class="ph-icon">🎨</span>
+            <span class="ph-text">上传海报图片或粘贴链接，展示你的海报成品</span>
+          </div>
+        </div>
+        <label class="img-upload-label">
+          🖼️ 上传海报图片
+          <input type="file" class="img-upload-input" accept="image/*" onchange="loadImg(this,'preview-sc-poster')" />
+        </label>
+        <textarea class="note-input" placeholder="备注：项目名称、使用场景、设计说明..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 模块4: 直播脚本 ═══ -->
+  <div class="module-card mod-live">
+    <div class="module-header">
+      <div class="module-icon">📡</div>
+      <div>
+        <div class="module-title">AI 做直播脚本</div>
+        <div class="module-subtitle">信息收集 → 框架生成 → 定制调整</div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-name">品牌信息收集</div>
+          <div class="step-desc">整理品牌背书、特色卖点、券面信息、用券利益点</div>
+          <div class="tools"><span class="tool-tag">Kimi（文档解析）</span><span class="tool-tag">豆包</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-name">脚本框架生成</div>
+          <div class="step-desc">生成完整框架：开播话术→货盘信息→产品介绍→产品用券应用场景→互动→逼单→结束</div>
+          <div class="tools"><span class="tool-tag">ChatGPT</span><span class="tool-tag">豆包</span><span class="tool-tag">Kimi</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-name">定制化调整</div>
+          <div class="step-desc">按主播风格（专业型/亲和型/娱乐型）调整语气节奏</div>
+          <div class="tools"><span class="tool-tag">ChatGPT（角色设定）</span><span class="tool-tag">Kimi</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="core-path">
+      <div class="core-path-label">⚡ 核心路径</div>
+      <div class="core-path-text">Kimi 解析品牌资料 <span class="arrow-sep">→</span> 大模型生成脚本框架 <span class="arrow-sep">→</span> 定制风格调整（灵活选择）<span class="arrow-sep">→</span> 输出结构化文档</div>
+    </div>
+    <!-- 应用场景 -->
+    <div class="scenario">
+      <div class="scenario-label">🏷️ 已落地应用场景</div>
+      <div class="scenario-tags">
+        <span class="scenario-tag">商场走播</span>
+        <span class="scenario-tag">品牌带货直播</span>
+        <span class="scenario-tag">店播/品牌日播</span>
+        <span class="scenario-tag">大促节点直播</span>
+      </div>
+    </div>
+    <div class="showcase" id="sc-live">
+      <div class="showcase-header" onclick="toggleShowcase('sc-live')">
+        <div class="showcase-header-left"><span class="showcase-dot">●</span><span class="showcase-title">📌 成品展示窗口</span></div>
+        <span class="showcase-toggle" id="toggle-sc-live">▼</span>
+      </div>
+      <div class="showcase-body hidden" id="body-sc-live">
+        <div class="url-input-row">
+          <input class="url-input" id="url-sc-live" placeholder="粘贴腾讯文档/飞书文档链接展示脚本" />
+          <button class="url-btn" onclick="loadUrl('sc-live')">嵌入预览</button>
+        </div>
+        <div class="preview-area" id="preview-sc-live">
+          <div class="preview-placeholder">
+            <span class="ph-icon">📡</span>
+            <span class="ph-text">粘贴脚本文档链接或上传截图，展示你的直播脚本成品</span>
+          </div>
+        </div>
+        <label class="img-upload-label">
+          🖼️ 上传脚本截图
+          <input type="file" class="img-upload-input" accept="image/*" onchange="loadImg(this,'preview-sc-live')" />
+        </label>
+        <textarea class="note-input" placeholder="备注：直播场次、主播、品牌、效果数据..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 模块5: Vibe Coding ═══ -->
+  <div class="module-card mod-web">
+    <div class="module-header">
+      <div class="module-icon">💻</div>
+      <div>
+        <div class="module-title">AI Vibe Coding</div>
+        <div class="module-subtitle">创意 → 迭代搭建 → 可视化小程序 / 网站</div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-name">创意种子 & 需求描述</div>
+          <div class="step-desc">用一句话/一个小点描述你想做的产品，AI帮你拆解成完整需求文档（以Codebody为例）</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-name">页面结构 & 原型设计</div>
+          <div class="step-desc">AI生成页面结构、信息架构图、低保真线框原型</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-name">AI 一键生成代码</div>
+          <div class="step-desc">描述功能需求 → 自动生成HTML/CSS/JS或小程序代码</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-name">迭代优化 & 功能扩展</div>
+          <div class="step-desc">用自然语言描述修改点，AI自动修改代码并实时预览</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-name">UI 视觉美化</div>
+          <div class="step-desc">AI优化界面配色、动效、组件风格，提升视觉层次</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <div class="step-name">部署上线 & 分享</div>
+          <div class="step-desc">一键部署为可访问网站，或提交小程序审核上线</div>
+        </div>
+      </div>
+    </div>
+    <div class="core-path">
+      <div class="core-path-label">⚡ 核心路径</div>
+      <div class="core-path-text">创意描述 <span class="arrow-sep">→</span> 调整修改 <span class="arrow-sep">→</span> 框架拓展 <span class="arrow-sep">→</span> 视觉呈现 <span class="arrow-sep">→</span> 调整修改 <span class="arrow-sep">→</span> 审美设计 <span class="arrow-sep">→</span> 一键部署上线</div>
+    </div>
+    <div class="showcase" id="sc-web">
+      <div class="showcase-header" onclick="toggleShowcase('sc-web')">
+        <div class="showcase-header-left"><span class="showcase-dot">●</span><span class="showcase-title">📌 成品展示窗口</span></div>
+        <span class="showcase-toggle" id="toggle-sc-web">▼</span>
+      </div>
+      <div class="showcase-body hidden" id="body-sc-web">
+        <div class="url-input-row">
+          <input class="url-input" id="url-sc-web" placeholder="粘贴网站/小程序/Vercel部署链接" />
+          <button class="url-btn" onclick="loadUrl('sc-web')">嵌入预览</button>
+        </div>
+        <div class="preview-area" id="preview-sc-web">
+          <div class="preview-placeholder">
+            <span class="ph-icon">💻</span>
+            <span class="ph-text">粘贴网站链接直接嵌入展示，或上传截图</span>
+          </div>
+        </div>
+        <label class="img-upload-label">
+          🖼️ 上传截图 / 录屏帧
+          <input type="file" class="img-upload-input" accept="image/*" onchange="loadImg(this,'preview-sc-web')" />
+        </label>
+        <textarea class="note-input" placeholder="备注：项目名称、技术栈、功能说明、上线日期..."></textarea>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="text-align:center; margin-top: 36px; color: #333; font-size: 0.76rem; letter-spacing: 1px;">
+  AI 新媒体运营工作流 · 五大核心全链路 · 点击「成品展示窗口」展开嵌入成品
+</div>
+
+<script>
+  function toggleShowcase(id) {
+    const body = document.getElementById('body-' + id);
+    const toggle = document.getElementById('toggle-' + id);
+    const isHidden = body.classList.contains('hidden');
+    body.classList.toggle('hidden', !isHidden);
+    toggle.classList.toggle('open', isHidden);
+  }
+
+  function loadUrl(id) {
+    const input = document.getElementById('url-' + id);
+    const preview = document.getElementById('preview-' + id);
+    const url = input.value.trim();
+    if (!url) return;
+
+    // 清空旧内容
+    preview.innerHTML = '';
+
+    // 尝试iframe嵌入
+    const iframe = document.createElement('iframe');
+    iframe.src = url;
+    iframe.style.width = '100%';
+    iframe.style.height = '260px';
+    iframe.style.border = 'none';
+    iframe.style.borderRadius = '8px';
+    iframe.allowFullscreen = true;
+    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms allow-presentation');
+
+    // 加载失败提示
+    iframe.onerror = function() {
+      preview.innerHTML = '<div class="preview-placeholder"><span class="ph-icon">🔗</span><span class="ph-text" style="text-align:center">部分链接因安全限制无法直接嵌入<br>建议上传截图展示，或在新标签页打开</span><a href="' + url + '" target="_blank" style="font-size:0.72rem;color:#60a5fa;margin-top:8px;text-decoration:none">↗ 点击在新标签页打开</a></div>';
+    };
+
+    preview.appendChild(iframe);
+
+    // 同时显示外链按钮
+    const linkEl = document.createElement('a');
+    linkEl.href = url;
+    linkEl.target = '_blank';
+    linkEl.style.cssText = 'display:block;text-align:right;font-size:0.7rem;color:#60a5fa;text-decoration:none;margin-top:5px;opacity:0.7;';
+    linkEl.textContent = '↗ 在新标签页打开';
+    preview.after(linkEl);
+  }
+
+  function loadImg(input, previewId) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const preview = document.getElementById(previewId);
+      preview.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.style.borderRadius = '8px';
+      preview.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  }
+</script>
+
+</body>
+</html>
